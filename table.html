@@ -1,0 +1,355 @@
+<div id="quallent-table-container" class="q-table-wrap">
+  <div class="q-table-header">
+    <div class="q-table-title">
+      <h3>Quallent vs. Market Part D Spend (2026 Projections)</h3>
+      <p>Comparing average charge per prescription across 48 highly competitive generic products (&ge;10 manufacturers)</p>
+    </div>
+    <div class="q-table-controls">
+      <input type="text" id="q-search" placeholder="Search drug name..." onkeyup="filterTable()">
+      <select id="q-filter" onchange="filterTable()">
+        <option value="all">All 48 Products</option>
+        <option value="higher">Quallent Higher (&plus;$)</option>
+        <option value="lower">Quallent Lower (&minus;$)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="q-table-scroll">
+    <table id="q-drug-table">
+      <thead>
+        <tr>
+          <th onclick="sortTable(0)" class="sortable">Product Name <span class="sort-icon">&#8197;&#8645;</span></th>
+          <th onclick="sortTable(1)" class="sortable text-center">Manufacturers <span class="sort-icon">&#8197;&#8645;</span></th>
+          <th onclick="sortTable(2)" class="sortable text-right">Quallent Avg / Claim <span class="sort-icon">&#8197;&#8645;</span></th>
+          <th onclick="sortTable(3)" class="sortable text-right">Market (Ex-Quallent) Avg <span class="sort-icon">&#8197;&#8645;</span></th>
+          <th onclick="sortTable(4)" class="sortable text-right">Difference <span class="sort-icon">&#8197;&#8645;</span></th>
+        </tr>
+      </thead>
+      <tbody id="q-table-body">
+      </tbody>
+    </table>
+  </div>
+
+  <div class="q-table-footer">
+    <div id="q-table-info">Showing 1 to 10 of 48 entries</div>
+    <div class="q-pagination">
+      <button id="btn-prev" onclick="changePage(-1)">&laquo; Prev</button>
+      <span id="q-page-num">Page 1 of 5</span>
+      <button id="btn-next" onclick="changePage(1)">Next &raquo;</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.q-table-wrap {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: #ffffff;
+  border: 1px solid #e1e4e8;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  margin: 30px 0;
+  overflow: hidden;
+  color: #24292e;
+}
+
+.q-table-header {
+  padding: 20px 24px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e1e4e8;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.q-table-title h3 {
+  margin: 0 0 4px 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.q-table-title p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #6a737d;
+}
+
+.q-table-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.q-table-controls input, .q-table-controls select {
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  border: 1px solid #d1d5da;
+  border-radius: 6px;
+  outline: none;
+  background: #ffffff;
+  color: #24292e;
+}
+
+.q-table-controls input:focus, .q-table-controls select:focus {
+  border-color: #0366d6;
+  box-shadow: 0 0 0 3px rgba(3, 102, 214, 0.12);
+}
+
+.q-table-scroll {
+  overflow-x: auto;
+}
+
+#q-drug-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+#q-drug-table th {
+  background: #ffffff;
+  padding: 12px 16px;
+  font-weight: 600;
+  color: #444444;
+  border-bottom: 2px solid #e1e4e8;
+  user-select: none;
+  white-space: nowrap;
+}
+
+#q-drug-table th.sortable {
+  cursor: pointer;
+}
+
+#q-drug-table th.sortable:hover {
+  background: #f1f3f5;
+}
+
+#q-drug-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #eef1f4;
+  white-space: nowrap;
+}
+
+#q-drug-table tbody tr:nth-child(even) {
+  background-color: #fafbfc;
+}
+
+#q-drug-table tbody tr:hover {
+  background-color: #f0f4f8;
+}
+
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+
+.badge-diff {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.badge-diff.higher {
+  background-color: #ffeef0;
+  color: #d73a49;
+}
+
+.badge-diff.lower {
+  background-color: #e6ffed;
+  color: #22863a;
+}
+
+.q-table-footer {
+  padding: 14px 24px;
+  background: #f8f9fa;
+  border-top: 1px solid #e1e4e8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  color: #586069;
+}
+
+.q-pagination {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.q-pagination button {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  border: 1px solid #d1d5da;
+  background: #ffffff;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+  color: #24292e;
+}
+
+.q-pagination button:hover:not(:disabled) {
+  background: #f3f4f6;
+  border-color: #c6cbd1;
+}
+
+.q-pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#q-page-num {
+  font-weight: 600;
+  padding: 0 4px;
+}
+</style>
+
+<script>
+(function() {
+  const dataset = [
+  {"product": "Emtricitabine-Tenofovir Disop", "manufacturers": 11, "quallent": "$824.39", "market": "$227.38", "diff": "+$597.01", "diff_val": 597.01, "status": "higher"},
+  {"product": "Dimethyl Fumarate", "manufacturers": 10, "quallent": "$1,049.23", "market": "$680.11", "diff": "+$369.12", "diff_val": 369.12, "status": "higher"},
+  {"product": "Imatinib Mesylate", "manufacturers": 12, "quallent": "$995.05", "market": "$745.66", "diff": "+$249.39", "diff_val": 249.39, "status": "higher"},
+  {"product": "Tadalafil", "manufacturers": 21, "quallent": "$319.90", "market": "$72.15", "diff": "+$247.75", "diff_val": 247.75, "status": "higher"},
+  {"product": "Sildenafil Citrate", "manufacturers": 17, "quallent": "$256.36", "market": "$39.96", "diff": "+$216.40", "diff_val": 216.4, "status": "higher"},
+  {"product": "Abiraterone Acetate", "manufacturers": 15, "quallent": "$1,305.42", "market": "$1,102.09", "diff": "+$203.33", "diff_val": 203.33, "status": "higher"},
+  {"product": "Tacrolimus", "manufacturers": 16, "quallent": "$227.71", "market": "$102.41", "diff": "+$125.30", "diff_val": 125.3, "status": "higher"},
+  {"product": "Valacyclovir", "manufacturers": 14, "quallent": "$76.46", "market": "$28.39", "diff": "+$48.07", "diff_val": 48.07, "status": "higher"},
+  {"product": "Gabapentin", "manufacturers": 42, "quallent": "$50.65", "market": "$16.60", "diff": "+$34.05", "diff_val": 34.05, "status": "higher"},
+  {"product": "Levetiracetam", "manufacturers": 29, "quallent": "$66.95", "market": "$35.00", "diff": "+$31.95", "diff_val": 31.95, "status": "higher"},
+  {"product": "Celecoxib", "manufacturers": 28, "quallent": "$52.36", "market": "$22.72", "diff": "+$29.64", "diff_val": 29.64, "status": "higher"},
+  {"product": "Bupropion XL", "manufacturers": 25, "quallent": "$50.66", "market": "$24.80", "diff": "+$25.86", "diff_val": 25.86, "status": "higher"},
+  {"product": "Hydroxychloroquine Sulfate", "manufacturers": 14, "quallent": "$64.07", "market": "$38.76", "diff": "+$25.31", "diff_val": 25.31, "status": "higher"},
+  {"product": "Esomeprazole Magnesium", "manufacturers": 19, "quallent": "$58.21", "market": "$34.94", "diff": "+$23.27", "diff_val": 23.27, "status": "higher"},
+  {"product": "Quetiapine Fumarate", "manufacturers": 17, "quallent": "$40.10", "market": "$19.37", "diff": "+$20.73", "diff_val": 20.73, "status": "higher"},
+  {"product": "Escitalopram Oxalate", "manufacturers": 17, "quallent": "$35.56", "market": "$15.54", "diff": "+$20.02", "diff_val": 20.02, "status": "higher"},
+  {"product": "Ezetimibe", "manufacturers": 15, "quallent": "$41.45", "market": "$24.18", "diff": "+$17.27", "diff_val": 17.27, "status": "higher"},
+  {"product": "Aripiprazole", "manufacturers": 20, "quallent": "$55.07", "market": "$44.99", "diff": "+$10.08", "diff_val": 10.08, "status": "higher"},
+  {"product": "Duloxetine HCl", "manufacturers": 15, "quallent": "$26.50", "market": "$23.99", "diff": "+$2.51", "diff_val": 2.51, "status": "higher"},
+  {"product": "Metoprolol Succinate", "manufacturers": 24, "quallent": "$14.72", "market": "$13.82", "diff": "+$0.90", "diff_val": 0.9, "status": "higher"},
+  {"product": "Lansoprazole", "manufacturers": 14, "quallent": "$33.92", "market": "$33.34", "diff": "+$0.58", "diff_val": 0.58, "status": "higher"},
+  {"product": "Topiramate", "manufacturers": 17, "quallent": "$14.16", "market": "$13.72", "diff": "+$0.44", "diff_val": 0.44, "status": "higher"},
+  {"product": "Lamotrigine", "manufacturers": 15, "quallent": "$15.06", "market": "$15.22", "diff": "-$0.16", "diff_val": -0.16, "status": "lower"},
+  {"product": "Clopidogrel", "manufacturers": 22, "quallent": "$9.83", "market": "$10.90", "diff": "-$1.07", "diff_val": -1.07, "status": "lower"},
+  {"product": "Fenofibrate", "manufacturers": 30, "quallent": "$23.84", "market": "$25.23", "diff": "-$1.39", "diff_val": -1.39, "status": "lower"},
+  {"product": "Metformin HCl ER", "manufacturers": 18, "quallent": "$8.67", "market": "$10.35", "diff": "-$1.68", "diff_val": -1.68, "status": "lower"},
+  {"product": "Omeprazole", "manufacturers": 15, "quallent": "$8.82", "market": "$10.51", "diff": "-$1.69", "diff_val": -1.69, "status": "lower"},
+  {"product": "Donepezil HCl", "manufacturers": 17, "quallent": "$10.80", "market": "$12.50", "diff": "-$1.70", "diff_val": -1.7, "status": "lower"},
+  {"product": "Meloxicam", "manufacturers": 17, "quallent": "$3.98", "market": "$5.87", "diff": "-$1.89", "diff_val": -1.89, "status": "lower"},
+  {"product": "Montelukast Sodium", "manufacturers": 16, "quallent": "$9.62", "market": "$11.74", "diff": "-$2.12", "diff_val": -2.12, "status": "lower"},
+  {"product": "Fluoxetine HCl", "manufacturers": 29, "quallent": "$9.49", "market": "$11.62", "diff": "-$2.13", "diff_val": -2.13, "status": "lower"},
+  {"product": "Sertraline HCl", "manufacturers": 22, "quallent": "$7.81", "market": "$9.95", "diff": "-$2.14", "diff_val": -2.14, "status": "lower"},
+  {"product": "Simvastatin", "manufacturers": 13, "quallent": "$6.86", "market": "$9.11", "diff": "-$2.25", "diff_val": -2.25, "status": "lower"},
+  {"product": "Metformin HCl", "manufacturers": 29, "quallent": "$6.88", "market": "$9.17", "diff": "-$2.29", "diff_val": -2.29, "status": "lower"},
+  {"product": "Carvedilol", "manufacturers": 16, "quallent": "$6.98", "market": "$9.31", "diff": "-$2.33", "diff_val": -2.33, "status": "lower"},
+  {"product": "Lisinopril", "manufacturers": 14, "quallent": "$5.27", "market": "$7.61", "diff": "-$2.34", "diff_val": -2.34, "status": "lower"},
+  {"product": "Losartan Potassium", "manufacturers": 21, "quallent": "$6.59", "market": "$8.99", "diff": "-$2.40", "diff_val": -2.4, "status": "lower"},
+  {"product": "Pravastatin Sodium", "manufacturers": 15, "quallent": "$12.48", "market": "$14.99", "diff": "-$2.51", "diff_val": -2.51, "status": "lower"},
+  {"product": "Citalopram HBr", "manufacturers": 13, "quallent": "$5.56", "market": "$8.09", "diff": "-$2.53", "diff_val": -2.53, "status": "lower"},
+  {"product": "Finasteride", "manufacturers": 12, "quallent": "$10.26", "market": "$13.14", "diff": "-$2.88", "diff_val": -2.88, "status": "lower"},
+  {"product": "Amlodipine Besylate", "manufacturers": 23, "quallent": "$3.65", "market": "$6.65", "diff": "-$3.00", "diff_val": -3.0, "status": "lower"},
+  {"product": "Tamsulosin HCl", "manufacturers": 16, "quallent": "$10.80", "market": "$13.90", "diff": "-$3.10", "diff_val": -3.1, "status": "lower"},
+  {"product": "Pioglitazone HCl", "manufacturers": 10, "quallent": "$11.62", "market": "$14.98", "diff": "-$3.36", "diff_val": -3.36, "status": "lower"},
+  {"product": "Pantoprazole Sodium", "manufacturers": 31, "quallent": "$7.64", "market": "$11.42", "diff": "-$3.78", "diff_val": -3.78, "status": "lower"},
+  {"product": "Atorvastatin Calcium", "manufacturers": 29, "quallent": "$6.57", "market": "$10.36", "diff": "-$3.79", "diff_val": -3.79, "status": "lower"},
+  {"product": "Olmesartan Medoxomil", "manufacturers": 15, "quallent": "$13.28", "market": "$17.83", "diff": "-$4.55", "diff_val": -4.55, "status": "lower"},
+  {"product": "Venlafaxine HCl ER", "manufacturers": 23, "quallent": "$16.40", "market": "$22.57", "diff": "-$6.17", "diff_val": -6.17, "status": "lower"},
+  {"product": "Rosuvastatin Calcium", "manufacturers": 21, "quallent": "$6.34", "market": "$12.61", "diff": "-$6.27", "diff_val": -6.27, "status": "lower"}
+];
+
+  let filteredData = [...dataset];
+  let currentPage = 1;
+  const pageSize = 10;
+  let sortCol = 4; 
+  let sortAsc = false;
+
+  function renderTable() {
+    const tbody = document.getElementById('q-table-body');
+    tbody.innerHTML = '';
+
+    const start = (currentPage - 1) * pageSize;
+    const end = start + pageSize;
+    const pageData = filteredData.slice(start, end);
+
+    if (pageData.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 24px; color: #6a737d;">No matching drugs found.</td></tr>';
+    } else {
+      pageData.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${item.product}</strong></td>
+          <td class="text-center">${item.manufacturers}</td>
+          <td class="text-right">${item.quallent}</td>
+          <td class="text-right">${item.market}</td>
+          <td class="text-right"><span class="badge-diff ${item.status}">${item.diff}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    const total = filteredData.length;
+    const startNum = total === 0 ? 0 : start + 1;
+    const endNum = Math.min(end, total);
+    document.getElementById('q-table-info').innerText = `Showing ${startNum} to ${endNum} of ${total} entries`;
+
+    const totalPages = Math.ceil(total / pageSize) || 1;
+    document.getElementById('q-page-num').innerText = `Page ${currentPage} of ${totalPages}`;
+    document.getElementById('btn-prev').disabled = currentPage === 1;
+    document.getElementById('btn-next').disabled = currentPage === totalPages;
+  }
+
+  window.changePage = function(direction) {
+    const totalPages = Math.ceil(filteredData.length / pageSize) || 1;
+    currentPage += direction;
+    if (currentPage < 1) currentPage = 1;
+    if (currentPage > totalPages) currentPage = totalPages;
+    renderTable();
+  };
+
+  window.filterTable = function() {
+    const search = document.getElementById('q-search').value.toLowerCase();
+    const filter = document.getElementById('q-filter').value;
+
+    filteredData = dataset.filter(item => {
+      const matchesSearch = item.product.toLowerCase().includes(search);
+      const matchesFilter = filter === 'all' || item.status === filter;
+      return matchesSearch && matchesFilter;
+    });
+
+    currentPage = 1;
+    sortData();
+    renderTable();
+  };
+
+  window.sortTable = function(colIndex) {
+    if (sortCol === colIndex) {
+      sortAsc = !sortAsc;
+    } else {
+      sortCol = colIndex;
+      sortAsc = (colIndex === 0) ? true : false;
+    }
+    sortData();
+    renderTable();
+  };
+
+  function sortData() {
+    filteredData.sort((a, b) => {
+      let valA, valB;
+      switch(sortCol) {
+        case 0: valA = a.product.toLowerCase(); valB = b.product.toLowerCase(); break;
+        case 1: valA = a.manufacturers; valB = b.manufacturers; break;
+        case 2: valA = parseFloat(a.quallent.replace(/[^0-9.-]+/g,"")); valB = parseFloat(b.quallent.replace(/[^0-9.-]+/g,"")); break;
+        case 3: valA = parseFloat(a.market.replace(/[^0-9.-]+/g,"")); valB = parseFloat(b.market.replace(/[^0-9.-]+/g,"")); break;
+        case 4: valA = a.diff_val; valB = b.diff_val; break;
+      }
+      if (valA < valB) return sortAsc ? -1 : 1;
+      if (valA > valB) return sortAsc ? 1 : -1;
+      return 0;
+    });
+  }
+
+  sortData();
+  renderTable();
+})();
+</script>
